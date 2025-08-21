@@ -69,4 +69,17 @@ const logIn = async (req, res) => {
   }
 };
 
-export { signUp, logIn };
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select(
+      "-password -refreshToken"
+    );
+    res.status(200).json({ user });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Failed to log in user, try again later" });
+  }
+};
+
+export { signUp, logIn, getProfile };

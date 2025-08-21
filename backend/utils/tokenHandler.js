@@ -7,7 +7,7 @@ const generateAccessToken = (userId, res) => {
 
   res.cookie("accessToken", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
+    secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     maxAge: 30 * 24 * 60 * 60 * 1000,
   });
@@ -20,7 +20,7 @@ const generateRefreshToken = (userId, user, res) => {
 
   res.cookie("refreshToken", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
+    secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     maxAge: 30 * 24 * 60 * 60 * 1000,
   });
@@ -28,4 +28,15 @@ const generateRefreshToken = (userId, user, res) => {
   user.refreshToken = token;
 };
 
-export { generateAccessToken, generateRefreshToken };
+const verifyAccessToken = (token) =>
+  jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+
+const verifyRefreshToken = (token) =>
+  jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+
+export {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyAccessToken,
+  verifyRefreshToken,
+};
