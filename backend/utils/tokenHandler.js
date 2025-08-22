@@ -28,15 +28,25 @@ const generateRefreshToken = (userId, user, res) => {
   user.refreshToken = token;
 };
 
+const generateEmailToken = (userId, email) =>
+  jwt.sign({ userId, email }, process.env.EMAIL_TOKEN_SECRET, {
+    expiresIn: "1h",
+  });
+
 const verifyAccessToken = (token) =>
   jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
 const verifyRefreshToken = (token) =>
   jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
 
+const verifyEmailToken = (token) =>
+  jwt.verify(token, process.env.EMAIL_TOKEN_SECRET);
+
 export {
   generateAccessToken,
   generateRefreshToken,
+  generateEmailToken,
   verifyAccessToken,
   verifyRefreshToken,
+  verifyEmailToken,
 };

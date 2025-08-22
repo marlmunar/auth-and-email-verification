@@ -16,6 +16,7 @@ const userSchema = mongoose.Schema(
       required: true,
     },
     refreshToken: { type: String },
+    isVerified: { type: Boolean, default: null },
   },
   {
     timestamps: true,

@@ -1,7 +1,9 @@
 import User from "../models/user.model.js";
+import createTransporter from "../utils/emailHandler.js";
 import { hashPassword, matchPassword } from "../utils/passwordHandler.js";
 import {
   generateAccessToken,
+  generateEmailToken,
   generateRefreshToken,
   verifyRefreshToken,
 } from "../utils/tokenHandler.js";
@@ -23,7 +25,27 @@ const signUp = async (req, res) => {
 
     await user.save();
 
-    res.status(201).json({ data: user, message: "User successfully created" });
+    try {
+      const token = generateEmailToken(user._id, email);
+      const verifyUrl = `${process.env.BASE_URL}/api/user/verify/${token}`;
+
+      const transporter = createTransporter();
+
+      await transporter.sendMail({
+        from: process.env.MAIL_USER,
+        to: email,
+        subject: "Verify your email",
+        html: `<h3>Click the link to verify:</h3>
+             <a href="${verifyUrl}">${verifyUrl}</a>`,
+      });
+
+      res
+        .status(201)
+        .json({ message: "User created. Verification email sent." });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Failed to send email" });
+    }
   } catch (error) {
     if (error.code === 11000 && error.keyValue?.email) {
       return res.status(409).json({ message: "Email already in use" });
