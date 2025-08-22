@@ -3,6 +3,7 @@ import { hashPassword, matchPassword } from "../utils/passwordHandler.js";
 import {
   generateAccessToken,
   generateRefreshToken,
+  verifyRefreshToken,
 } from "../utils/tokenHandler.js";
 
 const signUp = async (req, res) => {
@@ -82,4 +83,21 @@ const getProfile = async (req, res) => {
   }
 };
 
-export { signUp, logIn, getProfile };
+const refreshToken = async (req, res) => {
+  try {
+    const token = req.cookies.refreshToken;
+    if (!token) return res.status(401).json({ error: "No token provided" });
+
+    const payload = verifyRefreshToken(token);
+    const user = await User.findById(payload.userId);
+    if (!user || user.refreshToken !== token)
+      return res.status(403).json({ error: "Invalid refresh token" });
+
+    const newAccessToken = generateAccessToken(user._id, res);
+    res.status(200).json({ message: "Access token refreshed" });
+  } catch (err) {
+    res.status(403).json({ error: "Invalid refresh token" });
+  }
+};
+
+export { signUp, logIn, getProfile, refreshToken };
