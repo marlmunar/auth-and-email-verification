@@ -5,6 +5,7 @@ import {
   generateAccessToken,
   generateEmailToken,
   generateRefreshToken,
+  verifyEmailToken,
   verifyRefreshToken,
 } from "../utils/tokenHandler.js";
 
@@ -122,4 +123,21 @@ const refreshToken = async (req, res) => {
   }
 };
 
-export { signUp, logIn, getProfile, refreshToken };
+const verifyEmail = async (req, res) => {
+  try {
+    const decoded = verifyEmailToken(req.params.token);
+    console.log(decoded);
+    const user = await User.findById(decoded.userId);
+    if (!user) return res.status(404).send("User not found");
+    if (user.isVerified) return res.status(400).send("Already verified");
+
+    user.isVerified = true;
+    await user.save();
+
+    res.status(200).json({ message: "Email verified!" });
+  } catch (err) {
+    res.status(400).send("Invalid or expired token");
+  }
+};
+
+export { signUp, logIn, getProfile, refreshToken, verifyEmail };

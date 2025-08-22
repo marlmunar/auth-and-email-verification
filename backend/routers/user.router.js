@@ -4,6 +4,7 @@ import {
   logIn,
   refreshToken,
   signUp,
+  verifyEmail,
 } from "../controllers.js/user.controller.js";
 import auth from "../middlewares/auth.middleware.js";
 
@@ -13,6 +14,6 @@ router.post("/signup", signUp);
 router.post("/login", logIn);
 router.get("/profile", auth, getProfile);
 router.post("/refresh", refreshToken);
-// router.get("/verify", () => {});
+router.get("/verify/:token", verifyEmail);
 
 export default router;
